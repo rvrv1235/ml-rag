@@ -1,0 +1,35 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]
+
+  ollama:
+    image: ollama/ollama:latest
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama  # Persistence mapping
+    container_name: ollama
+
+  app:
+    build: ./app
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    depends_on:
+      - qdrant
+      - ollama
+    volumes:
+      - ./data:/app/data
+    environment:
+      - QDRANT_HOST=qdrant
+      - OLLAMA_HOST=http://ollama:11434
+
+volumes:
+  ollama_storage: # Defines the named volume
